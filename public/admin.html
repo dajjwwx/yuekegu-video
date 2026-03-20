@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件管理 - 悦课谷视频点播系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-header {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .admin-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .admin-nav button {
+            padding: 10px 20px;
+            border: none;
+            background: #f0f0f0;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .admin-nav button.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .admin-section {
+            display: none;
+        }
+        
+        .admin-section.active {
+            display: block;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .status-badge {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        .status-active {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status-inactive {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 20px;
+        }
+        
+        .pagination button {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .import-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .import-tab {
+            padding: 10px 20px;
+            border: none;
+            background: #f0f0f0;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        
+        .import-tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .import-content {
+            display: none;
+        }
+        
+        .import-content.active {
+            display: block;
+        }
+        
+        .file-list {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            gap: 10px;
+        }
+        
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        
+        .file-item input[type="checkbox"] {
+            width: auto;
+        }
+        
+        .file-info {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: 500;
+        }
+        
+        .file-size {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .file-type {
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            background: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="admin-header">
+            <h1>文件管理系统</h1>
+            <p>管理视频、资料和分类</p>
+        </div>
+        
+        <nav class="admin-nav">
+            <button class="active" data-section="videos">视频管理</button>
+            <button data-section="materials">资料管理</button>
+            <button data-section="categories">分类管理</button>
+            <button data-section="import">导入</button>
+        </nav>
+        
+        <section id="videos-section" class="admin-section active">
+            <div class="section-header">
+                <h2>视频管理</h2>
+                <button class="btn-primary" onclick="window.openVideoModal()">添加视频</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>标题</th>
+                            <th>分类</th>
+                            <th>状态</th>
+                            <th>观看次数</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="videos-table-body">
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="videos-pagination"></div>
+        </section>
+        
+        <section id="materials-section" class="admin-section">
+            <div class="section-header">
+                <h2>资料管理</h2>
+                <button class="btn-primary" onclick="window.openMaterialModal()">添加资料</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>标题</th>
+                            <th>分类</th>
+                            <th>文件类型</th>
+                            <th>下载次数</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="materials-table-body">
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="materials-pagination"></div>
+        </section>
+        
+        <section id="categories-section" class="admin-section">
+            <div class="section-header">
+                <h2>分类管理</h2>
+                <button class="btn-primary" onclick="window.openCategoryModal()">添加分类</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>名称</th>
+                            <th>描述</th>
+                            <th>父分类</th>
+                            <th>排序</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categories-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <section id="import-section" class="admin-section">
+            <h2>导入视频/资料</h2>
+            <div class="import-tabs">
+                <button class="import-tab active" data-tab="upload">本地上传</button>
+                <button class="import-tab" data-tab="url">网络视频</button>
+                <button class="import-tab" data-tab="bilibili">B站视频</button>
+                <button class="import-tab" data-tab="baidu">百度网盘导入</button>
+                <button class="import-tab" data-tab="nas">NAS导入</button>
+            </div>
+            
+            <div id="upload-tab" class="import-content active">
+                <div class="form-group">
+                    <label>选择文件</label>
+                    <input type="file" id="upload-file" accept=".mp4,.avi,.mkv,.mov,.wmv,.flv,.webm,.pdf,.doc,.docx,.ppt,.pptx,.txt,.xlsx,.xls" multiple>
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="upload-category"></select>
+                </div>
+                <div class="form-group">
+                    <label>标题（可选，默认使用文件名）</label>
+                    <input type="text" id="upload-title">
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="upload-description" rows="3"></textarea>
+                </div>
+                <button class="btn-primary" onclick="handleUpload()">上传</button>
+                <div id="upload-progress" style="margin-top: 10px;"></div>
+            </div>
+            
+            <div id="url-tab" class="import-content">
+                <div class="form-group">
+                    <label>视频URL</label>
+                    <input type="text" id="url-input" placeholder="请输入视频URL，如 https://example.com/video.mp4">
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="url-category"></select>
+                </div>
+                <div class="form-group">
+                    <label>标题</label>
+                    <input type="text" id="url-title" placeholder="请输入视频标题">
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="url-description" rows="3"></textarea>
+                </div>
+                <button class="btn-primary" onclick="handleUrlImport()">导入</button>
+                <div id="url-progress" style="margin-top: 10px;"></div>
+            </div>
+            
+            <div id="bilibili-tab" class="import-content">
+                <div class="form-group">
+                    <label>B站视频URL</label>
+                    <input type="text" id="bilibili-url" placeholder="请输入B站视频链接，如 https://www.bilibili.com/video/BV1xFPKzHEJF/">
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="bilibili-category"></select>
+                </div>
+                <div class="form-group">
+                    <label>标题（解析后自动填充，可修改）</label>
+                    <input type="text" id="bilibili-title">
+                </div>
+                <div class="form-group">
+                    <label>描述（解析后自动填充，可修改）</label>
+                    <textarea id="bilibili-description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="bilibili-download" checked> 下载视频到本地
+                    </label>
+                    <small style="color: #666; display: block; margin-top: 5px;">注意：下载B站视频需要安装yt-dlp（pip install yt-dlp），如未安装将只保存视频信息</small>
+                </div>
+                <button class="btn-primary" onclick="handleBilibiliImport()">解析并导入</button>
+                <div id="bilibili-progress" style="margin-top: 10px;"></div>
+                <div id="bilibili-preview" style="margin-top: 15px;"></div>
+            </div>
+            
+            <div id="baidu-tab" class="import-content">
+                <div class="form-group">
+                    <label>百度网盘路径</label>
+                    <input type="text" id="baidu-path" value="/网课资源" placeholder="请输入网盘路径，如 /网课资源">
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="baidu-category"></select>
+                </div>
+                <button class="btn-primary" onclick="loadBaiduFiles()">加载文件列表</button>
+                <button class="btn-primary" onclick="importBaiduFiles()">导入选中文件</button>
+                <div id="baidu-files" style="margin-top: 15px; max-height: 400px; overflow-y: auto;"></div>
+            </div>
+            
+            <div id="nas-tab" class="import-content">
+                <div class="form-group">
+                    <label>NAS路径</label>
+                    <input type="text" id="nas-path" value="/" placeholder="请输入NAS路径，如 /">
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="nas-category"></select>
+                </div>
+                <button class="btn-primary" onclick="loadNasFiles()">加载文件列表</button>
+                <button class="btn-primary" onclick="importNasFiles()">导入选中文件</button>
+                <div id="nas-files" style="margin-top: 15px; max-height: 400px; overflow-y: auto;"></div>
+            </div>
+        </section>
+    </div>
+    
+    <div id="video-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="video-modal-title">添加视频</h3>
+                <button class="close-btn" onclick="closeVideoModal()">&times;</button>
+            </div>
+            <form id="video-form">
+                <input type="hidden" id="video-id">
+                <div class="form-group">
+                    <label>标题</label>
+                    <input type="text" id="video-title" required>
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="video-description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="video-category" required></select>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="video-status">
+                        <option value="1">启用</option>
+                        <option value="0">禁用</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="material-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="material-modal-title">添加资料</h3>
+                <button class="close-btn" onclick="closeMaterialModal()">&times;</button>
+            </div>
+            <form id="material-form">
+                <input type="hidden" id="material-id">
+                <div class="form-group">
+                    <label>标题</label>
+                    <input type="text" id="material-title" required>
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="material-description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="material-category" required></select>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="material-status">
+                        <option value="1">启用</option>
+                        <option value="0">禁用</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="category-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="category-modal-title">添加分类</h3>
+                <button class="close-btn" onclick="closeCategoryModal()">&times;</button>
+            </div>
+            <form id="category-form">
+                <input type="hidden" id="category-id">
+                <div class="form-group">
+                    <label>名称</label>
+                    <input type="text" id="category-name" required>
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="category-description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>父分类</label>
+                    <select id="category-parent">
+                        <option value="">无</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>排序</label>
+                    <input type="number" id="category-sort" value="0">
+                </div>
+                <button type="submit" class="btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

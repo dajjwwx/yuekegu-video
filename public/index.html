@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>悦课谷视频点播系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <h1>悦课谷视频点播系统</h1>
+            </div>
+            <nav class="nav">
+                <a href="#" class="nav-item active" data-section="home">首页</a>
+                <a href="#" class="nav-item" data-section="videos">视频</a>
+                <a href="#" class="nav-item" data-section="playlists">播放列表</a>
+                <a href="#" class="nav-item" data-section="materials">资料</a>
+                <button id="baidu-auth-btn" class="nav-item" style="background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">百度网盘授权</button>
+            </nav>
+        </header>
+
+        <main class="main">
+            <section id="home-section" class="section active">
+                <div class="hero">
+                    <h2>欢迎来到悦课谷视频点播系统</h2>
+                    <p>海量优质网课资源，随时随地学习</p>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-videos">0</span>
+                            <span class="stat-label">视频总数</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-playlists">0</span>
+                            <span class="stat-label">播放列表</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-materials">0</span>
+                            <span class="stat-label">学习资料</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="featured">
+                    <h3>热门课程</h3>
+                    <div class="video-grid" id="featured-videos">
+                    </div>
+                </div>
+            </section>
+
+            <section id="videos-section" class="section">
+                <div class="section-header">
+                    <h2>视频列表</h2>
+                    <div class="filters">
+                        <select id="category-filter" class="filter-select">
+                            <option value="">全部分类</option>
+                        </select>
+                        <input type="text" id="search-input" class="search-input" placeholder="搜索视频...">
+                    </div>
+                </div>
+                <div class="video-grid" id="video-list">
+                </div>
+            </section>
+
+            <section id="playlists-section" class="section">
+                <div class="section-header">
+                    <h2>播放列表</h2>
+                </div>
+                <div class="playlist-grid" id="playlist-list">
+                </div>
+            </section>
+
+            <section id="materials-section" class="section">
+                <div class="section-header">
+                    <h2>学习资料</h2>
+                    <div class="filters">
+                        <select id="material-category-filter" class="filter-select">
+                            <option value="">全部分类</option>
+                        </select>
+                        <select id="material-type-filter" class="filter-select">
+                            <option value="">全部类型</option>
+                            <option value="pdf">PDF</option>
+                            <option value="doc">Word</option>
+                            <option value="ppt">PPT</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="material-grid" id="material-list">
+                </div>
+            </section>
+        </main>
+
+        <div id="video-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+                <div class="video-player">
+                    <video id="video-player" controls>
+                        <source id="video-source" src="" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                    </video>
+                </div>
+                <div style="padding: 10px 20px; background: #f5f5f5; display: flex; justify-content: space-between; align-items: center;">
+                    <div class="video-info" style="padding: 0;">
+                        <h3 id="modal-video-title">视频标题</h3>
+                        <p id="modal-video-description">视频描述</p>
+                        <div class="video-meta">
+                            <span id="modal-video-category">分类</span>
+                            <span id="modal-video-views">观看次数</span>
+                        </div>
+                    </div>
+                    <button onclick="openFullscreen()" style="padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;">⛶ 全屏播放</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="fullscreen-player" class="video-player-full" style="display: none;">
+            <span class="fullscreen-close" onclick="closeFullscreen()">&times;</span>
+            <video id="fullscreen-video" controls>
+                <source id="fullscreen-video-source" src="" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+    <div id="baidu-auth-modal" class="modal">
+        <div class="modal-content">
+            <h2>百度网盘授权</h2>
+            <p>为了播放视频，需要先授权百度网盘访问权限</p>
+            <div id="baidu-auth-status">
+                <p>检查授权状态中...</p>
+            </div>
+            <div id="baidu-auth-actions" style="display: none;">
+                <button id="get-auth-url-btn" class="btn btn-primary">获取授权链接</button>
+                <div id="auth-url-container" style="display: none; margin-top: 15px;">
+                    <p>请点击以下链接进行授权：</p>
+                    <a id="auth-url-link" href="#" target="_blank" style="color: #667eea; word-break: break-all;"></a>
+                    <p style="margin-top: 10px; font-size: 14px; color: #666;">授权后，将显示授权码，请复制并粘贴到下方：</p>
+                    <input type="text" id="auth-code-input" placeholder="请输入授权码" style="width: 100%; padding: 10px; margin-top: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    <button id="submit-auth-code-btn" class="btn btn-primary" style="margin-top: 10px;">提交授权码</button>
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeBaiduAuthModal()">×</button>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

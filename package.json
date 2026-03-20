@@ -1,0 +1,34 @@
+{
+  "name": "yuekegu-video-system",
+  "version": "1.0.0",
+  "description": "视频点播系统 - 网课视频播放平台",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "init-db": "node database/init.js",
+    "sync-videos": "node scripts/syncVideos.js",
+    "baidu-auth": "node scripts/syncBaiduPan.js auth",
+    "baidu-list": "node scripts/syncBaiduPan.js list",
+    "baidu-sync": "node scripts/syncBaiduPan.js sync",
+    "baidu-sync-download": "node scripts/syncBaiduPan.js sync --download",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "video",
+    "education",
+    "online-course"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.13.4",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "ffmpeg-static": "^5.2.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.0.2",
+    "mysql2": "^3.6.5",
+    "sharp": "^0.34.5"
+  }
+}

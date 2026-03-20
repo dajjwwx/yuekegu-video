@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "context7": {
+      "type": "remote",
+      "url": "https://mcp.context7.com/mcp"
+    }
+  },
+  "agent": {
+    "default": {
+      "rules": [
+        "当需要搜索文档时，使用 context7 工具",
+        "优先使用项目已有的依赖和库",
+        "修改代码前先阅读相关文件的上下文"
+      ]
+    }
+  }
+}
