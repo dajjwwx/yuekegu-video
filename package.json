@@ -11,7 +11,9 @@
     "baidu-list": "node scripts/syncBaiduPan.js list",
     "baidu-sync": "node scripts/syncBaiduPan.js sync",
     "baidu-sync-download": "node scripts/syncBaiduPan.js sync --download",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler dev"
   },
   "keywords": [
     "video",
@@ -30,5 +32,8 @@
     "multer": "^2.0.2",
     "mysql2": "^3.6.5",
     "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "wrangler": "^4.75.0"
   }
 }
